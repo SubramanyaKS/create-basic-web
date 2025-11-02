@@ -38,11 +38,11 @@ This project was created using the **create-basic-app** CLI tool. It contains a 
 ## Happy Coding! ✨`;
 export const gitignorecontent:string =`node_modules
 .env`;
-export const csscontent:string=`*{
-    width:100%;
-    height:1005;
-    margin:0;
-    padding:0;
-    }`;
+export const csscontent: string = `html, body {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+}
+* { box-sizing: border-box; }`;
 
 export const jscontent:string =`console.log("Hello world");`;
