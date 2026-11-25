@@ -1,64 +1,64 @@
 # create-basic-web
 
-A CLI tool to scaffold a basic HTML folder structure with ease! Quickly generate a boilerplate structure for your web projects.
+A CLI tool to scaffold a basic HTML, CSS, and JavaScript project structure with ease.
 
 ## Features
 
-- Creates a basic HTML folder structure
-- Includes files like `index.html`, `style.css`, and `script.js`
-- Interactive prompts for customization of file and folder names
+- Creates a clean HTML/CSS/JS folder structure (`index.html`, `css/style.css`, `js/script.js`, `assets/images`, `assets/fonts`)
+- Supports both interactive prompts and direct CLI arguments (`npx create-basic-web my-project`)
+- Safely skips existing files without overwriting your work
 
-## Installation
+## Usage
 
-Install the package globally using npm:
+### Run with `npx` (recommended)
+
+```bash
+npx create-basic-web my-project
+```
+
+Or run interactively without arguments:
+
+```bash
+npx create-basic-web
+```
+
+You can also use `npm create`:
+
+```bash
+npm create basic-web my-project
+```
+
+### Global installation (optional)
 
 ```bash
 npm install -g create-basic-web
-```
-## Usage
-1. Run the CLI tool:
-```
-create-basic-web
-```
-2. Follow the prompts:
-The tool will ask for the following inputs 
-* Folder Name/project Name: Name of the folder where the structure will be created
-
-``` 
-Running CLI App...
-✔ Enter the folder name: my-project
-✔ Folder "my-project" created successfully.
-✔ File "index.html" created successfully in "D:\Learning\nodejs\cli-learning\create-basic-web\my-project".
-✔ File ".gitignore" created successfully in "D:\Learning\nodejs\cli-learning\create-basic-web\my-project".
-⚠ Folder "my-project" already exists.
-✔ File "README.md" created successfully in "D:\Learning\nodejs\cli-learning\create-basic-web\my-project".
-⚠ Folder "my-project" already exists.
-✔ Folder "css" created successfully.
-✔ File "style.css" created successfully in "my-project\css".
-✔ Folder "js" created successfully.
-✔ File "script.js" created successfully in "my-project\js".
-✔ Folder "assets" created successfully.
-⚠ File "undefined" already exists.
-✔ Folder "images" created successfully.
-⚠ File "undefined" already exists.
-✔ Folder "fonts" created successfully.
-⚠ File "undefined" already exists.
-All tasks completed!
+create-basic-web my-project
 ```
 
-3. Navigate to the folder:
+### Example Output
 
+```text
+✔ Created folder "my-project"
+✔ Created folder "my-project\css"
+✔ Created folder "my-project\js"
+✔ Created folder "my-project\assets\images"
+✔ Created folder "my-project\assets\fonts"
+✔ Created file   "my-project\index.html"
+✔ Created file   "my-project\.gitignore"
+✔ Created file   "my-project\README.md"
+✔ Created file   "my-project\css\style.css"
+✔ Created file   "my-project\js\script.js"
+
+Done! Next steps:
+  cd my-project
 ```
-cd my-project
-```
-
-5. Modify the app as per your wish.
-
+after you checked my three package give me suggestion for next p
 ## Contribution
 
-We welcome contributions! If you'd like to contribute to create-basic-app, please follow our [Contribution Guidelines](https://github.com/SubramanyaKS/create-basic-web/blob/main/CONTRIBUTING.md).
+Contributions are welcome! Please follow our [Contribution Guidelines](https://github.com/SubramanyaKS/create-basic-web/blob/main/CONTRIBUTING.md).
 
 ## Author
+
 [Subramanya KS](https://github.com/SubramanyaKS)
 
 ## License

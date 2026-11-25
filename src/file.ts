@@ -1,97 +1,56 @@
-import { existsSync, writeFileSync, mkdirSync } from 'fs';
-import { join } from 'path';
+import { existsSync, writeFileSync, mkdirSync } from "fs";
+import { join, relative } from "path";
 import inquirer from "inquirer";
 import chalk from "chalk";
 
 /**
- * Creates a file with the specified content in the given folder path.
- *
- * @param folderPath - The path of the folder where the file should be created.
- * @param filename - The name of the file to create.
- * @param filecontent - The content to write into the file (default: "Hello World").
+ * Ensures a folder exists, creating it recursively if needed.
  */
-export const createFolderFile = (
-  folderPath: string | null,
-  filename: string,
-  filecontent?: string
-): void => {
-  if (!folderPath) {
-    folderPath = process.cwd();
-  }
+export const createFolder = (folderPath: string, logIfExists = false): void => {
+  const displayPath = relative(process.cwd(), folderPath) || ".";
 
-  const filePath = join(folderPath, filename);
-
-  if (!existsSync(filePath)) {
-    if (!filecontent) {
-      filecontent = "Hello World";
-    }
-
-    writeFileSync(filePath, filecontent);
-    console.log(
-      chalk.green(`✔ File "${filename}" created successfully in "${folderPath}".`)
-    );
-  } else {
-    console.log(chalk.yellow(`⚠ File "${filename}" already exists in "${folderPath}".`));
+  if (!existsSync(folderPath)) {
+    mkdirSync(folderPath, { recursive: true });
+    console.log(chalk.green(`✔ Created folder "${displayPath}"`));
+  } else if (logIfExists) {
+    console.log(chalk.yellow(`⚠ Folder "${displayPath}" already exists.`));
   }
 };
 
 /**
- * Creates a folder with an optional file inside it.
- *
- * @param folderPath - The base path where the folder should be created.
- * @param folderName - The name of the folder to create.
- * @param filename - (Optional) The name of the file to create inside the folder.
- * @param filecontent - (Optional) The content of the file (default: "Hello World").
+ * Creates a file with the specified content in the given folder path.
  */
-export const createMainFolder = (
-  folderPath: string | null | undefined,
-  folderName: string,
-  filename?: string,
-  filecontent?: string
+export const createFolderFile = (
+  folderPath: string | null,
+  filename: string,
+  filecontent = ""
 ): void => {
-  if (!folderPath) {
-    folderPath = process.cwd();
-  }
+  const targetDir = folderPath || process.cwd();
+  const filePath = join(targetDir, filename);
+  const displayPath = relative(process.cwd(), filePath) || filename;
 
-  const fullPath = join(folderPath, folderName);
-
-  if (!existsSync(fullPath)) {
-    mkdirSync(fullPath);
-    console.log(chalk.green(`✔ Folder "${folderName}" created successfully.`));
+  if (!existsSync(filePath)) {
+    mkdirSync(targetDir, { recursive: true });
+    writeFileSync(filePath, filecontent, "utf-8");
+    console.log(chalk.green(`✔ Created file   "${displayPath}"`));
   } else {
-    console.log(chalk.yellow(`⚠ Folder "${folderName}" already exists.`));
-  }
-
-  if (filename) {
-    createFolderFile(fullPath, filename, filecontent);
-  } else {
-    console.log(chalk.yellow(`⚠ No filename provided. Skipping file creation.`));
+    console.log(chalk.yellow(`⚠ Skipped file   "${displayPath}" (already exists)`));
   }
 };
 
 /**
  * Prompts the user for folder name input.
- *
- * @returns Promise resolving to user's folder name input.
  */
 export const createProject = async (): Promise<{ folderName: string } | undefined> => {
-  try {
-    const answers = await inquirer.prompt([
-      {
-        type: "input",
-        name: "folderName",
-        message: "Enter the folder name:",
-        default: "my-app",
-        validate: (input: string) =>
-          input.trim() !== "" ? true : "Folder name cannot be empty.",
-      },
-    ]);
-    return answers;
-  } catch (error: unknown) {
-    if (error instanceof Error) {
-      console.error(chalk.red("Error: "), error.message);
-    } else {
-      console.error(chalk.red("An unexpected error occurred."));
-    }
-  }
+  const answers = await inquirer.prompt([
+    {
+      type: "input",
+      name: "folderName",
+      message: "Enter the project folder name:",
+      default: "my-app",
+      validate: (input: string) =>
+        input.trim() !== "" ? true : "Folder name cannot be empty.",
+    },
+  ]);
+  return { folderName: answers.folderName.trim() };
 };
