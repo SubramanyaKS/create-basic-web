@@ -1,58 +1,49 @@
 # create-basic-web
 
-A CLI tool to scaffold a basic HTML, CSS, and JavaScript project structure with ease.
+[![npm version](https://img.shields.io/npm/v/create-basic-web.svg)](https://www.npmjs.com/package/create-basic-web)
+[![npm downloads](https://img.shields.io/npm/dm/create-basic-web.svg)](https://www.npmjs.com/package/create-basic-web)
+[![CI](https://github.com/SubramanyaKS/create-basic-web/actions/workflows/ci.yml/badge.svg)](https://github.com/SubramanyaKS/create-basic-web/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](./LICENSE)
+
+A fast, zero-bloat CLI to scaffold static web projects (`vanilla`, `tailwind`, or `multipage`) in seconds.
 
 ## Features
 
-- Creates a clean HTML/CSS/JS folder structure (`index.html`, `css/style.css`, `js/script.js`, `assets/images`, `assets/fonts`)
-- Supports both interactive prompts and direct CLI arguments (`npx create-basic-web my-project`)
-- Safely skips existing files without overwriting your work
+- ⚡ **Ultra-lightweight:** Only 1 tiny runtime dependency (`picocolors`) for near-instant `npx` runs.
+- 🎨 **3 Built-in Templates:** `vanilla` (HTML/CSS/JS), `tailwind` (Tailwind CSS CDN landing starter), and `multipage` (`index.html`, `about.html`, `contact.html`).
+- 🛡️ **Safe by Default:** Never overwrites existing files.
+- 🔧 **Developer Friendly:** Supports `-y/--yes`, `-t/--template`, and `--git` to auto-initialize git.
 
 ## Usage
 
-### Run with `npx` (recommended)
-
 ```bash
+# Default vanilla HTML/CSS/JS template
 npx create-basic-web my-project
-```
 
-Or run interactively without arguments:
+# Tailwind CSS starter
+npx create-basic-web my-landing --template tailwind
 
-```bash
+# Multi-page site + git init
+npx create-basic-web my-site --template multipage --git
+
+# Interactive prompt
 npx create-basic-web
+
+# Skip all prompts with defaults
+npx create-basic-web --yes
 ```
 
-You can also use `npm create`:
+## CLI Options
 
-```bash
-npm create basic-web my-project
-```
+| Flag | Description | Default |
+| :--- | :--- | :--- |
+| `[project-name]` | Target folder name | interactive / `my-web-app` with `-y` |
+| `-t, --template <name>` | `vanilla`, `tailwind`, or `multipage` | `vanilla` |
+| `-y, --yes` | Skip prompts and use defaults | `false` |
+| `--git` | Run `git init` in the scaffolded folder | `false` |
+| `-v, --version` | Show CLI version | — |
+| `-h, --help` | Show help message | — |
 
-### Global installation (optional)
-
-```bash
-npm install -g create-basic-web
-create-basic-web my-project
-```
-
-### Example Output
-
-```text
-✔ Created folder "my-project"
-✔ Created folder "my-project\css"
-✔ Created folder "my-project\js"
-✔ Created folder "my-project\assets\images"
-✔ Created folder "my-project\assets\fonts"
-✔ Created file   "my-project\index.html"
-✔ Created file   "my-project\.gitignore"
-✔ Created file   "my-project\README.md"
-✔ Created file   "my-project\css\style.css"
-✔ Created file   "my-project\js\script.js"
-
-Done! Next steps:
-  cd my-project
-```
-after you checked my three package give me suggestion for next p
 ## Contribution
 
 Contributions are welcome! Please follow our [Contribution Guidelines](https://github.com/SubramanyaKS/create-basic-web/blob/main/CONTRIBUTING.md).
@@ -63,4 +54,4 @@ Contributions are welcome! Please follow our [Contribution Guidelines](https://g
 
 ## License
 
-This project is licensed under the MIT License - see the [LICENSE](./LICENSE) file for details.
+MIT — see [LICENSE](./LICENSE) for details.

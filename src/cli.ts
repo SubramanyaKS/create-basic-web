@@ -1,74 +1,142 @@
-#!/usr/bin/env node
+import { basename, resolve } from "node:path";
+import { createInterface } from "node:readline/promises";
+import { parseArgs } from "node:util";
+import pc from "picocolors";
+import { scaffoldProject } from "./scaffold.js";
+import { AVAILABLE_TEMPLATES, type TemplateName } from "./types.js";
 
-import { basename, resolve } from "path";
-import chalk from "chalk";
-import {
-  csscontent,
-  getHtmlContent,
-  getReadmeContent,
-  gitignorecontent,
-  jscontent,
-} from "./content.js";
-import { createFolder, createFolderFile, createProject } from "./file.js";
+const VERSION = "1.1.0";
 
-const printHelp = (): void => {
-  console.log(`
-${chalk.bold("create-basic-web")} — Scaffold a basic HTML/CSS/JS web project
+const HELP_TEXT = `
+${pc.bold(pc.cyan("create-basic-web"))} v${VERSION} — Scaffold a static web project in seconds
 
-${chalk.bold("Usage:")}
-  npx create-basic-web [project-name]
-  npm create basic-web [project-name]
+${pc.bold("Usage:")}
+  npx create-basic-web [project-name] [options]
+  npm create basic-web [project-name] [-- options]
 
-${chalk.bold("Options:")}
-  -h, --help    Show this help message
-`);
-};
+${pc.bold("Options:")}
+  -t, --template <name>   Starter template: vanilla | tailwind | multipage (default: vanilla)
+  -y, --yes               Skip interactive prompts and use defaults
+      --git               Initialize a git repository
+  -v, --version           Show version
+  -h, --help              Show this help message
+`;
 
-const main = async (): Promise<void> => {
+function isValidTemplate(value: string): value is TemplateName {
+  return (AVAILABLE_TEMPLATES as readonly string[]).includes(value);
+}
+
+async function promptInteractive(
+  defaultName: string,
+  defaultTemplate: TemplateName
+): Promise<{ folderName: string; template: TemplateName }> {
+  const rl = createInterface({ input: process.stdin, output: process.stdout });
   try {
-    const arg = process.argv[2];
+    const rawName = (await rl.question(`Project folder name (${defaultName}): `)).trim();
+    const folderName = rawName || defaultName;
 
-    if (arg === "-h" || arg === "--help") {
-      printHelp();
-      return;
-    }
+    const rawTemplate = (
+      await rl.question(`Template [vanilla, tailwind, multipage] (${defaultTemplate}): `)
+    )
+      .trim()
+      .toLowerCase();
 
-    let folderName = arg?.trim();
+    const template = rawTemplate
+      ? isValidTemplate(rawTemplate)
+        ? rawTemplate
+        : defaultTemplate
+      : defaultTemplate;
 
-    if (!folderName) {
-      const answers = await createProject();
-      if (!answers) {
-        throw new Error("Failed to get project details.");
-      }
-      folderName = answers.folderName;
-    }
-
-    const rootDir = resolve(process.cwd(), folderName);
-    const projectName = basename(rootDir);
-
-    // Create folder structure
-    createFolder(rootDir, true);
-    createFolder(resolve(rootDir, "css"));
-    createFolder(resolve(rootDir, "js"));
-    createFolder(resolve(rootDir, "assets", "images"));
-    createFolder(resolve(rootDir, "assets", "fonts"));
-
-    // Create files
-    createFolderFile(rootDir, "index.html", getHtmlContent(projectName));
-    createFolderFile(rootDir, ".gitignore", gitignorecontent);
-    createFolderFile(rootDir, "README.md", getReadmeContent(projectName));
-    createFolderFile(resolve(rootDir, "css"), "style.css", csscontent);
-    createFolderFile(resolve(rootDir, "js"), "script.js", jscontent);
-
-    console.log(chalk.cyan(`\nDone! Next steps:\n  cd ${folderName}\n`));
-  } catch (error: unknown) {
-    if (error instanceof Error) {
-      console.error(chalk.red("Error:"), error.message);
-    } else {
-      console.error(chalk.red("An unexpected error occurred."));
-    }
-    process.exitCode = 1;
+    return { folderName, template };
+  } finally {
+    rl.close();
   }
-};
+}
 
-main();
+export async function runCli(
+  argv: string[] = process.argv.slice(2),
+  cwd: string = process.cwd()
+): Promise<number> {
+  let values: Record<string, string | boolean | undefined>;
+  let positionals: string[];
+
+  try {
+    const parsed = parseArgs({
+      args: argv,
+      allowPositionals: true,
+      options: {
+        template: { type: "string", short: "t" },
+        yes: { type: "boolean", short: "y", default: false },
+        git: { type: "boolean", default: false },
+        version: { type: "boolean", short: "v", default: false },
+        help: { type: "boolean", short: "h", default: false },
+      },
+      strict: true,
+    });
+    values = parsed.values;
+    positionals = parsed.positionals;
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : String(err);
+    console.error(pc.red(`Error: ${msg}`));
+    console.error(pc.dim("Run `create-basic-web --help` for usage."));
+    return 1;
+  }
+
+  if (values.help) {
+    console.log(HELP_TEXT);
+    return 0;
+  }
+
+  if (values.version) {
+    console.log(VERSION);
+    return 0;
+  }
+
+  const templateArg = typeof values.template === "string" ? values.template.toLowerCase() : undefined;
+  if (templateArg && !isValidTemplate(templateArg)) {
+    console.error(
+      pc.red(
+        `Error: Unknown template "${templateArg}". Available: ${AVAILABLE_TEMPLATES.join(", ")}`
+      )
+    );
+    return 1;
+  }
+
+  let folderName = positionals[0]?.trim();
+  let template: TemplateName = (templateArg as TemplateName | undefined) ?? "vanilla";
+
+  if (!folderName) {
+    if (values.yes) {
+      folderName = "my-web-app";
+    } else {
+      const answers = await promptInteractive("my-web-app", template);
+      folderName = answers.folderName;
+      if (!templateArg) template = answers.template;
+    }
+  }
+
+  const targetDir = resolve(cwd, folderName);
+  const projectName = basename(targetDir);
+
+  scaffoldProject({
+    targetDir,
+    projectName,
+    template,
+    initGit: Boolean(values.git),
+  });
+
+  console.log(
+    pc.cyan(`\nDone! (${template} template) Next steps:\n  cd ${folderName}\n`)
+  );
+  return 0;
+}
+
+const isDirectExecution =
+  process.argv[1] &&
+  (process.argv[1].endsWith("cli.js") || process.argv[1].endsWith("create-basic-web"));
+
+if (isDirectExecution) {
+  runCli().then((code) => {
+    process.exitCode = code;
+  });
+}

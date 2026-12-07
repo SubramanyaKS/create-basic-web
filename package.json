@@ -1,15 +1,28 @@
 {
   "name": "create-basic-web",
-  "version": "1.0.0",
-  "main": "dist/cli.js",
+  "version": "1.1.0",
+  "description": "Zero-bloat CLI to scaffold vanilla HTML/CSS/JS, Tailwind CDN, or multi-page static web projects.",
   "type": "module",
+  "main": "./dist/cli.js",
   "bin": {
-    "create-basic-web": "dist/cli.js"
+    "create-basic-web": "./dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=18.17.0"
   },
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
+    "dev": "tsup --watch",
+    "build": "tsup",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
     "start": "node dist/cli.js",
-    "build": "tsc"
+    "prepublishOnly": "npm run typecheck && npm test && npm run build"
   },
   "repository": {
     "type": "git",
@@ -22,20 +35,21 @@
     "html",
     "css",
     "javascript",
+    "tailwind",
     "cli",
-    "basic-app",
-    "html-app",
-    "javascript-app"
+    "scaffold",
+    "boilerplate",
+    "static-site"
   ],
   "author": "SubramanyaKS",
   "license": "MIT",
-  "description": "A cli tool which will create a basic scaffold web application (basic html,css,javascript)",
   "dependencies": {
-    "chalk": "^5.3.0",
-    "inquirer": "^12.1.0"
+    "picocolors": "^1.1.1"
   },
   "devDependencies": {
-    "tslib": "^2.8.1",
-    "typescript": "^5.7.2"
+    "@types/node": "^22.10.0",
+    "tsup": "^8.5.1",
+    "typescript": "^5.9.3",
+    "vitest": "^4.0.18"
   }
 }
